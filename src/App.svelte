@@ -198,37 +198,7 @@
     </div>
   </div>
 
-  <!-- Navigation Controls (Bottom Bar) -->
-  <div class="absolute bottom-8 left-1/2 transform -translate-x-1/2 flex items-center justify-center gap-6 bg-white/10 backdrop-blur-md px-6 py-3 rounded-full border border-white/20 shadow-xl z-50">
-    <button 
-      class="w-10 h-10 rounded-full flex items-center justify-center text-white bg-white/10 hover:bg-white/30 transition-colors disabled:opacity-30 disabled:cursor-not-allowed"
-      on:click={prevSlide}
-      disabled={currentSlideIndex === 0}
-      title="Previous Slide (Left Arrow)"
-    >
-      <i class="fas fa-chevron-left"></i>
-    </button>
-    
-    <div class="flex gap-2">
-      <!-- Dot Indicators -->
-      {#each slides as _, i}
-        <button 
-          class="w-3 h-3 rounded-full transition-all duration-300 {i === currentSlideIndex ? 'bg-amber-400 scale-125' : 'bg-white/40 hover:bg-white/70'}"
-          on:click={() => currentSlideIndex = i}
-          title={`Go to slide ${i + 1}`}
-        ></button>
-      {/each}
-    </div>
 
-    <button 
-      class="w-10 h-10 rounded-full flex items-center justify-center text-white bg-white/10 hover:bg-white/30 transition-colors disabled:opacity-30 disabled:cursor-not-allowed"
-      on:click={nextSlide}
-      disabled={currentSlideIndex === slides.length - 1}
-      title="Next Slide (Right Arrow, Space, Enter)"
-    >
-      <i class="fas fa-chevron-right"></i>
-    </button>
-  </div>
 </main>
 
 <style>
