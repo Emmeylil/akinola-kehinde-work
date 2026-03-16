@@ -14,8 +14,8 @@
   import Page12 from './lib/Page12.svelte';
   import Page13 from './lib/Page13.svelte';
   
-  import html2canvas from 'html2canvas';
-  import jsPDF from 'jspdf';
+  import domtoimage from 'dom-to-image-more';
+  import { jsPDF } from 'jspdf';
   // @ts-ignore
   import pptxgen from 'pptxgenjs';
 
@@ -72,71 +72,89 @@
     if (isExporting) return;
     isExporting = true;
     
-    const pdf = new jsPDF({
-      orientation: 'landscape',
-      unit: 'px',
-      format: [1280, 720]
-    });
+    try {
+      console.log("Starting PDF generation...");
+      const pdf = new jsPDF({
+        orientation: 'landscape',
+        unit: 'px',
+        format: [1280, 720]
+      });
 
-    const originalIndex = currentSlideIndex;
+      const originalIndex = currentSlideIndex;
 
-    for (let i = 0; i < slides.length; i++) {
-        currentSlideIndex = i;
-        await tick(); // Wait for Svelte to fully update the DOM component
-        await new Promise(r => setTimeout(r, 600)); // Extra time for animations and sub-DOM paints
+      for (let i = 0; i < slides.length; i++) {
+          console.log(`Capturing slide ${i + 1} / ${slides.length}`);
+          currentSlideIndex = i;
+          await tick(); 
+          await new Promise(r => setTimeout(r, 800)); 
 
-        const canvas = await html2canvas(slideContainer, { 
-            scale: 2, 
-            width: 1280, 
-            height: 720,
-            useCORS: true,
-            logging: false, // Prevents console spam
-        });
-        
-        const imgData = canvas.toDataURL('image/png');
-        if (i > 0) {
-            pdf.addPage([1280, 720], 'landscape');
-        }
-        pdf.addImage(imgData, 'PNG', 0, 0, 1280, 720);
+          // Capture the slide using dom-to-image-more
+          const imgData = await domtoimage.toPng(slideContainer, {
+              width: 1280,
+              height: 720,
+              style: {
+                  transform: 'scale(1)',
+                  transformOrigin: 'top left'
+              }
+          });
+          
+          if (i > 0) {
+              pdf.addPage([1280, 720], 'landscape');
+          }
+          pdf.addImage(imgData, 'PNG', 0, 0, 1280, 720);
+      }
+
+      currentSlideIndex = originalIndex;
+      pdf.save('Presentation_NTDs.pdf');
+      console.log("PDF export complete.");
+    } catch (error) {
+      console.error("PDF Export Error:", error);
+      alert("PDF Export failed: " + error.message);
+    } finally {
+      isExporting = false;
     }
-
-    currentSlideIndex = originalIndex;
-    pdf.save('Presentation_NTDs.pdf');
-    isExporting = false;
   }
 
   async function generatePPT() {
     if (isExporting) return;
     isExporting = true;
     
-    // @ts-ignore
-    const pres = new pptxgen();
-    pres.layout = 'LAYOUT_16x9';
-    
-    const originalIndex = currentSlideIndex;
+    try {
+      console.log("Starting PPT generation...");
+      // @ts-ignore
+      const pres = new pptxgen();
+      pres.layout = 'LAYOUT_16x9';
+      
+      const originalIndex = currentSlideIndex;
 
-    for (let i = 0; i < slides.length; i++) {
-        currentSlideIndex = i;
-        await tick(); 
-        await new Promise(r => setTimeout(r, 600));
+      for (let i = 0; i < slides.length; i++) {
+          console.log(`Capturing slide ${i + 1} / ${slides.length}`);
+          currentSlideIndex = i;
+          await tick(); 
+          await new Promise(r => setTimeout(r, 800));
 
-        const canvas = await html2canvas(slideContainer, { 
-            scale: 2, 
-            width: 1280, 
-            height: 720,
-            useCORS: true,
-            logging: false
-        });
-        
-        const imgData = canvas.toDataURL('image/png');
-        const slide = pres.addSlide();
-        
-        slide.addImage({ data: imgData, x: 0, y: 0, w: "100%", h: "100%" });
+          const imgData = await domtoimage.toPng(slideContainer, {
+              width: 1280,
+              height: 720,
+              style: {
+                  transform: 'scale(1)',
+                  transformOrigin: 'top left'
+              }
+          });
+          
+          const slide = pres.addSlide();
+          slide.addImage({ data: imgData, x: 0, y: 0, w: "100%", h: "100%" });
+      }
+
+      currentSlideIndex = originalIndex;
+      pres.writeFile({ fileName: 'Presentation_NTDs.pptx' });
+      console.log("PPT export complete.");
+    } catch (error) {
+      console.error("PPT Export Error:", error);
+      alert("PPT Export failed: " + error.message);
+    } finally {
+      isExporting = false;
     }
-
-    currentSlideIndex = originalIndex;
-    pres.writeFile({ fileName: 'Presentation_NTDs.pptx' });
-    isExporting = false;
   }
 </script>
 
